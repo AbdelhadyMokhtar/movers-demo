@@ -164,7 +164,7 @@ input:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0
   .nav-links,.nav-cta{display:none}
   .nav-in{min-height:64px}
   .mbar{display:flex}
-  body{padding-bottom:74px}
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
   .sec{padding:52px 0}
   .trust-in{grid-template-columns:repeat(2,1fr);gap:6px}
   .trust-item:nth-child(2){border-inline-end:0}
@@ -179,3 +179,6 @@ input:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0
   .foot-in{grid-template-columns:1fr}
   .hero-cta .btn{flex:1 1 100%}
 }
+
+/* offset for sticky badge+nav when jumping to a section */
+section[id],#top{scroll-margin-top:calc(var(--badge-h) + 84px)}
