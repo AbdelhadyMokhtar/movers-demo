@@ -117,4 +117,69 @@
       t.classList.add("reveal"); io.observe(t);
     });
   }
+
+  /* ---------- motion: stagger reveal, count-up, price pulse ---------- */
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".cards,.trust-in,.gallery,.steps,.svc-grid,.grid-products,.rows,.chips,.faq"),
+      function (g) {
+        Array.prototype.forEach.call(g.children, function (c, i) {
+          c.style.setProperty("--d", Math.min(i * 80, 480) + "ms");
+        });
+      }
+    );
+
+    function animate(el) {
+      var box = el.querySelector("bdi") || el;
+      var m = (box.textContent || "").trim().match(/^([0-9,]{1,12})(\s*\+)?$/);
+      if (!m) return;
+      var target = Number(m[1].replace(/,/g, ""));
+      if (!isFinite(target) || target <= 0) return;
+      var suffix = m[2] ? "+" : "";
+      if (reduce) { box.textContent = target.toLocaleString("en-US") + suffix; return; }
+      var t0 = null;
+      function step(ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / 1000);
+        var e = 1 - Math.pow(1 - p, 3);
+        box.textContent = Math.round(target * e).toLocaleString("en-US") + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    var counters = document.querySelectorAll(".trust-item b,.price span,.svc-price b");
+    if ("IntersectionObserver" in window && counters.length) {
+      var cio = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (en.isIntersecting) { animate(en.target); cio.unobserve(en.target); }
+        });
+      }, { threshold: 0.4 });
+      Array.prototype.forEach.call(counters, function (c) { cio.observe(c); });
+    }
+
+    function pulse(el) {
+      if (!el || reduce) return;
+      el.classList.remove("bump");
+      void el.offsetWidth;
+      el.classList.add("bump");
+    }
+    var total = document.getElementById("fTotal") || document.getElementById("fPrice");
+    if (total && !reduce && window.MutationObserver) {
+      new MutationObserver(function () { pulse(total); })
+        .observe(total, { childList: true, characterData: true, subtree: true });
+    }
+  })();
+
+  /* slider output */
+  (function () {
+    var k = document.getElementById("fKm"), out = document.getElementById("fKmOut");
+    if (k && out) {
+      var sync = function () { out.textContent = k.value; };
+      k.addEventListener("input", sync);
+      sync();
+    }
+  })();
 })();
