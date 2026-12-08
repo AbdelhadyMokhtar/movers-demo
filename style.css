@@ -182,3 +182,6 @@ input:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0
 
 /* offset for sticky badge+nav when jumping to a section */
 section[id],#top{scroll-margin-top:calc(var(--badge-h) + 84px)}
+
+/* keep phone numbers and digit+sign tokens in correct LTR order inside RTL text */
+bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
